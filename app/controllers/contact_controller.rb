@@ -1,5 +1,6 @@
 class ContactController < ApplicationController
   allow_unauthenticated_access
+
   def new
     @contact = Contact.new
   end
@@ -7,7 +8,7 @@ class ContactController < ApplicationController
   def create
     @contact = Contact.new(contact_params)
     if @contact.valid?
-      ContactNotificationMailer.send_email(@contact.attributes).deliver_later
+      ContactNotificationMailer.send_email(contact_params.to_h).deliver_later
       redirect_to new_contact_path, notice: "Message sent!"
     else
       render :new
@@ -15,7 +16,8 @@ class ContactController < ApplicationController
   end
 
   private
-    def contact_params
-      params.require(:contact).permit(:name, :email, :message)
-    end
+
+  def contact_params
+    params.require(:contact).permit(:email, :message)
+  end
 end
